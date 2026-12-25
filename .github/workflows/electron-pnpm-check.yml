@@ -113,6 +113,10 @@ jobs:
       - name: Install dependencies and build native addon
         run: pnpm install --frozen-lockfile
 
+      - name: Create development environment file
+        shell: pwsh
+        run: Copy-Item .env.example .env
+
       - name: Launch Electron in development mode
         shell: pwsh
         run: |
