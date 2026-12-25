@@ -36,8 +36,6 @@ jobs:
         with:
           node-version: 22.21.0
 
-      - name: Enable Corepack (Yarn)
-
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile --ignore-scripts
 
