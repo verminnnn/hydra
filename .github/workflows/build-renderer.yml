@@ -30,19 +30,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.21.0
-          cache: "yarn"
 
       - name: Enable Corepack (Yarn)
-        run: corepack enable
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile --ignore-scripts
+        run: pnpm install --no-frozen-lockfile --ignore-scripts
 
       - name: Check preload bridge compatibility
         run: node scripts/check-ota-bridge.mjs --branch "$BRANCH_NAME"
 
       - name: Build Renderer
-        run: yarn build
+        run: pnpm run build
         env:
           RENDERER_VITE_EXTERNAL_RESOURCES_URL: ${{ vars.EXTERNAL_RESOURCES_URL }}
           RENDERER_VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
