@@ -14,10 +14,10 @@ both apps.
 ## Run it
 
 ```sh
-yarn
+pnpm install
 cp .env.example .env.development.local   # then edit
-yarn dev                                  # http://localhost:5180
-yarn build                                # type check + production build in dist/
+pnpm dev                                  # http://localhost:5180
+pnpm build                                # type check + production build in dist/
 ```
 
 | Variable                    | Use                                                      |
