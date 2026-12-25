@@ -1,6 +1,9 @@
 packages:
   - "."
 
+# Match Yarn Classic's flatter dependency layout during the package-manager migration.
+nodeLinker: hoisted
+
 allowBuilds:
   "@swc/core": true
   electron: true
