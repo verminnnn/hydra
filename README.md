@@ -78,6 +78,8 @@
 
 ## Build from source and contributing
 
+> **Electron migration branch:** This branch restores the complete Electron desktop app from Hydra 4.4.2, the last Electron-based version before Hydra 5 switched its desktop UI to GPUI. It preserves the pre-Hydra-5 Electron feature set; features introduced only in Hydra 5 have not been ported to this branch.
+
 Please, refer to our Documentation pages: [docs.hydralauncher.gg](https://docs.hydralauncher.gg/knowledge)
 
 Official builds are published for Windows and Linux only. There are no official macOS builds for now.
@@ -86,9 +88,7 @@ Official builds are published for Windows and Linux only. There are no official 
 
 - Node.js 22.21.0 or newer + pnpm 12.31.0 or newer
 - Rust toolchain (for `hydra-native`)
-- Git and a C++ toolchain (Visual Studio C++ Build Tools on Windows, GCC/Clang on Linux). The native build obtains CMake and CTest automatically through vcpkg.
-
-
+- Git and a C++ toolchain (Visual Studio C++ Build Tools on Windows, GCC/Clang on Linux). If the committed torrent bridge is unavailable, the native build obtains CMake and CTest through vcpkg.
 
 ### Run the Electron app in development
 
