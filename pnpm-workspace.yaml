@@ -10,3 +10,4 @@ allowBuilds:
   electron-builder: true
   esbuild: true
   sharp: true
+  sass-embedded: true
