@@ -85,7 +85,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build pkg-config curl zip unzip tar autoconf automake libtool gcc-mingw-w64-x86-64
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       # Save before packaging so later failures do not discard compiled dependencies.
       - name: Save vcpkg binary packages
@@ -230,7 +230,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build pkg-config curl zip unzip tar autoconf automake libtool gcc-mingw-w64-x86-64
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       # Save before packaging so later failures do not discard compiled dependencies.
       - name: Save vcpkg binary packages
