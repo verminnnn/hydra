@@ -37,11 +37,15 @@ jobs:
         with:
           node-version: 22.21.0
 
-      - name: Import existing Yarn lockfile
-        run: pnpm import
+      - name: Import existing Yarn lockfile if needed
+        shell: pwsh
+        run: |
+          if (!(Test-Path "pnpm-lock.yaml")) {
+            pnpm import
+          }
 
       - name: Install dependencies without running native build
-        run: pnpm install --no-frozen-lockfile --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Type-check Electron main and renderer
         run: pnpm typecheck
@@ -100,7 +104,7 @@ jobs:
           }
 
       - name: Install dependencies and build native addon
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Launch Electron in development mode
         shell: pwsh
