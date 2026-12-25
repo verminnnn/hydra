@@ -98,7 +98,6 @@ On Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
-pnpm import       # one time: converts the included yarn.lock to pnpm-lock.yaml
 pnpm install      # installs JS packages and builds the Rust native addon
 pnpm dev          # starts the actual Electron desktop app in dev mode
 ```
