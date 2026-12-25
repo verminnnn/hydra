@@ -92,13 +92,18 @@ Official builds are published for Windows and Linux only. There are no official 
 
 ### Run the Electron app in development
 
-From the repository root:
+From the repository root, copy `.env.example` to `.env` and fill in the API, authentication and checkout URLs for the Hydra environment you intend to use. The values are compiled into the app by Vite, so restart `pnpm dev` after changing them.
 
-```sh
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
 pnpm import       # one time: converts the included yarn.lock to pnpm-lock.yaml
 pnpm install      # installs JS packages and builds the Rust native addon
 pnpm dev          # starts the actual Electron desktop app in dev mode
 ```
+
+The public Hydra source-build documentation lists the production and staging API/auth/checkout endpoints. Use the matching set for the app's target backend; staging accounts are separate from production accounts.
 
 Use `pnpm test`, `pnpm typecheck`, and `pnpm lint` for checks. The `pnpm dev`
 command runs the existing Electron application; it does not create an installer
