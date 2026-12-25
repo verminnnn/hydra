@@ -11,3 +11,6 @@ allowBuilds:
   esbuild: true
   sharp: true
   sass-embedded: true
+  "@parcel/watcher": true
+  classic-level: true
+  electron-winstaller: true
