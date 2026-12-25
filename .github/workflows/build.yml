@@ -28,11 +28,15 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22.21.0
-          cache: "yarn"
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -81,7 +85,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build pkg-config curl zip unzip tar autoconf automake libtool gcc-mingw-w64-x86-64
 
       - name: Install dependencies
-        run: yarn --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
 
       # Save before packaging so later failures do not discard compiled dependencies.
       - name: Save vcpkg binary packages
@@ -94,7 +98,7 @@ jobs:
       - name: Build Linux
         if: matrix.os == 'ubuntu-latest'
         run: |
-          yarn build:linux
+          pnpm run build:linux
         env:
           MAIN_VITE_API_URL: ${{ vars.MAIN_VITE_STAGING_API_URL }}
           MAIN_VITE_AUTH_URL: ${{ vars.MAIN_VITE_STAGING_AUTH_URL }}
@@ -110,7 +114,7 @@ jobs:
 
       - name: Build Windows
         if: matrix.os == 'windows-2022'
-        run: yarn build:win
+        run: pnpm run build:win
         env:
           MAIN_VITE_API_URL: ${{ vars.MAIN_VITE_STAGING_API_URL }}
           MAIN_VITE_AUTH_URL: ${{ vars.MAIN_VITE_STAGING_AUTH_URL }}
@@ -173,7 +177,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.21.0
-          cache: "yarn"
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -235,7 +238,7 @@ jobs:
       - name: Build Linux
         if: matrix.os == 'ubuntu-latest'
         run: |
-          yarn build:linux
+          pnpm run build:linux
         env:
           MAIN_VITE_API_URL: ${{ vars.MAIN_VITE_API_URL }}
           MAIN_VITE_AUTH_URL: ${{ vars.MAIN_VITE_AUTH_URL }}
