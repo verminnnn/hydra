@@ -145,7 +145,14 @@ jobs:
             Write-Host "Electron did not remain running after pnpm dev."
             if (Test-Path $stdout) { Get-Content $stdout }
             if (Test-Path $stderr) { Get-Content $stderr }
-            if (!$launcher.HasExited) { & taskkill.exe /F /T /PID $launcher.Id | Out-Null }
+            try {
+              if (!$launcher.HasExited) {
+                $launcher.Kill($true)
+                $launcher.WaitForExit(10000) | Out-Null
+              }
+            } catch {
+              Write-Warning "Development process cleanup was incomplete: $($_.Exception.Message)"
+            }
             throw "Electron development startup smoke test failed."
           }
 
@@ -160,4 +167,11 @@ jobs:
           }
 
           Write-Host "Electron remained running for the smoke-test window."
-          & taskkill.exe /F /T /PID $launcher.Id | Out-Null
+          try {
+            if (!$launcher.HasExited) {
+              $launcher.Kill($true)
+              $launcher.WaitForExit(10000) | Out-Null
+            }
+          } catch {
+            Write-Warning "Development process cleanup was incomplete: $($_.Exception.Message)"
+          }
