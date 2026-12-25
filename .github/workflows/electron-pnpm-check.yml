@@ -52,6 +52,15 @@ jobs:
       - name: Commit generated pnpm lockfile
         shell: bash
         run: |
+          # Rebase the lockfile generation onto the latest branch head so
+          # concurrent checks cannot attempt a non-fast-forward push.
+          rm -f pnpm-lock.yaml
+          git fetch origin "$GITHUB_REF_NAME"
+          git reset --hard "origin/$GITHUB_REF_NAME"
+          if [ ! -f pnpm-lock.yaml ]; then
+            pnpm import
+            pnpm install --no-frozen-lockfile --ignore-scripts
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pnpm-lock.yaml
@@ -60,4 +69,4 @@ jobs:
             exit 0
           fi
           git commit -m "chore: add pnpm lockfile [skip ci]"
-          git push
+          git push origin "HEAD:$GITHUB_REF_NAME"
