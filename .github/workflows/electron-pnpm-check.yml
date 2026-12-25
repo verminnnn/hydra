@@ -81,7 +81,6 @@ jobs:
           git push origin "HEAD:$GITHUB_REF_NAME"
 
   native-dev-smoke:
-    needs: checks
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
