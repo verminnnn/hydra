@@ -1,7 +1,7 @@
 packages:
   - "."
 
-# Match Yarn Classic's flatter dependency layout during the package-manager migration.
+# Keep dependency placement compatible with Hydra's native module tooling.
 nodeLinker: hoisted
 
 allowBuilds:
