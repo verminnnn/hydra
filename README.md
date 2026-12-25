@@ -84,9 +84,25 @@ Official builds are published for Windows and Linux only. There are no official 
 
 ### Local development requirements
 
-- Node.js + Yarn
+- Node.js 22.21.0 or newer + pnpm 12.31.0 or newer
 - Rust toolchain (for `hydra-native`)
 - Git and a C++ toolchain (Visual Studio C++ Build Tools on Windows, GCC/Clang on Linux). The native build obtains CMake and CTest automatically through vcpkg.
+
+
+
+### Run the Electron app in development
+
+From the repository root:
+
+```sh
+pnpm import       # one time: converts the included yarn.lock to pnpm-lock.yaml
+pnpm install      # installs JS packages and builds the Rust native addon
+pnpm dev          # starts the actual Electron desktop app in dev mode
+```
+
+Use `pnpm test`, `pnpm typecheck`, and `pnpm lint` for checks. The `pnpm dev`
+command runs the existing Electron application; it does not create an installer
+or a production package.
 
 After installing dependencies, `postinstall` builds the Rust native addon automatically (`hydra-native/hydra-native.node`).
 
