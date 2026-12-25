@@ -103,7 +103,7 @@ pnpm install      # installs JS packages and builds the Rust native addon
 pnpm dev          # starts the actual Electron desktop app in dev mode
 ```
 
-The public Hydra source-build documentation lists the production and staging API/auth/checkout endpoints. Use the matching set for the app's target backend; staging accounts are separate from production accounts.
+The [public Hydra source-build documentation](https://hydralauncher.gg/docs/building-from-source) lists the production and staging API/auth/checkout endpoints. Use the matching set for the app's target backend; staging accounts are separate from production accounts.
 
 Use `pnpm test`, `pnpm typecheck`, and `pnpm lint` for checks. The `pnpm dev`
 command runs the existing Electron application; it does not create an installer
