@@ -12,13 +12,15 @@ on:
       - "pnpm-workspace.yaml"
       - "pnpm-lock.yaml"
       - ".github/workflows/electron-pnpm-check.yml"
+      - ".env.example"
+      - "README.md"
   pull_request:
     branches:
       - electron-pnpm
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: electron-pnpm-check-${{ github.ref }}
@@ -41,13 +43,6 @@ jobs:
         with:
           node-version: 22.21.0
 
-      - name: Import existing Yarn lockfile if needed
-        shell: pwsh
-        run: |
-          if (!(Test-Path "pnpm-lock.yaml")) {
-            pnpm import
-          }
-
       - name: Install dependencies without running native build
         run: pnpm install --frozen-lockfile --ignore-scripts
 
@@ -59,29 +54,6 @@ jobs:
 
       - name: Run unit tests
         run: pnpm test
-
-      - name: Commit generated pnpm lockfile
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          # Rebase the lockfile generation onto the latest branch head so
-          # concurrent checks cannot attempt a non-fast-forward push.
-          rm -f pnpm-lock.yaml
-          git fetch origin "$GITHUB_REF_NAME"
-          git reset --hard "origin/$GITHUB_REF_NAME"
-          if [ ! -f pnpm-lock.yaml ]; then
-            pnpm import
-            pnpm install --no-frozen-lockfile --ignore-scripts
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pnpm-lock.yaml
-          if git diff --cached --quiet; then
-            echo "pnpm-lock.yaml is already up to date"
-            exit 0
-          fi
-          git commit -m "chore: add pnpm lockfile [skip ci]"
-          git push origin "HEAD:$GITHUB_REF_NAME"
 
   native-dev-smoke:
     runs-on: windows-2022
@@ -102,13 +74,6 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-
-      - name: Import Yarn lockfile if needed
-        shell: pwsh
-        run: |
-          if (!(Test-Path "pnpm-lock.yaml")) {
-            pnpm import
-          }
 
       - name: Install dependencies and build native addon
         run: pnpm install --frozen-lockfile
