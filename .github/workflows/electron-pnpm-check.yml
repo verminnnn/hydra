@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   checks:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -50,6 +50,9 @@ jobs:
 
       - name: Install dependencies without running native build
         run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Prepare platform helper metadata
+        run: pnpm run prepare:legendary
 
       - name: Type-check Electron main and renderer
         run: pnpm typecheck
