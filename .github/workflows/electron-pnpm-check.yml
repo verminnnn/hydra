@@ -20,6 +20,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: electron-pnpm-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: windows-latest
@@ -54,6 +58,7 @@ jobs:
         run: pnpm test
 
       - name: Commit generated pnpm lockfile
+        if: github.event_name == 'push'
         shell: bash
         run: |
           # Rebase the lockfile generation onto the latest branch head so
