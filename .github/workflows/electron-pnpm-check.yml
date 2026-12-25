@@ -70,3 +70,79 @@ jobs:
           fi
           git commit -m "chore: add pnpm lockfile [skip ci]"
           git push origin "HEAD:$GITHUB_REF_NAME"
+
+  native-dev-smoke:
+    needs: checks
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.21.0
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Import Yarn lockfile if needed
+        shell: pwsh
+        run: |
+          if (!(Test-Path "pnpm-lock.yaml")) {
+            pnpm import
+          }
+
+      - name: Install dependencies and build native addon
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Launch Electron in development mode
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stdout = Join-Path $env:RUNNER_TEMP "hydra-electron.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "hydra-electron.stderr.log"
+          $pnpm = (Get-Command "pnpm.cmd" -ErrorAction Stop).Source
+          $launcher = Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", "`"$pnpm`" dev") -WorkingDirectory $env:GITHUB_WORKSPACE -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr -WindowStyle Hidden
+
+          $deadline = (Get-Date).AddSeconds(90)
+          $electron = $null
+          while ((Get-Date) -lt $deadline) {
+            if ($launcher.HasExited) {
+              break
+            }
+
+            $electron = Get-Process -Name "electron" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($electron) {
+              break
+            }
+
+            Start-Sleep -Seconds 2
+          }
+
+          if (!$electron) {
+            Write-Host "Electron did not remain running after pnpm dev."
+            if (Test-Path $stdout) { Get-Content $stdout }
+            if (Test-Path $stderr) { Get-Content $stderr }
+            if (!$launcher.HasExited) { & taskkill.exe /F /T /PID $launcher.Id | Out-Null }
+            throw "Electron development startup smoke test failed."
+          }
+
+          Write-Host "Electron process started: PID $($electron.Id)"
+          Start-Sleep -Seconds 15
+
+          $electron = Get-Process -Name "electron" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$electron) {
+            if (Test-Path $stdout) { Get-Content $stdout }
+            if (Test-Path $stderr) { Get-Content $stderr }
+            throw "Electron exited during the startup smoke test."
+          }
+
+          Write-Host "Electron remained running for the smoke-test window."
+          & taskkill.exe /F /T /PID $launcher.Id | Out-Null
