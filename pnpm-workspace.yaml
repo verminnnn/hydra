@@ -1,0 +1,7 @@
+packages:
+  - "web"
+
+# Electron downloads its platform binary in its install lifecycle script.
+onlyBuiltDependencies:
+  - electron
+  - esbuild
