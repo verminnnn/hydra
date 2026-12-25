@@ -14,25 +14,30 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22.21.0
 
       - name: Install dependencies
-        run: yarn --frozen-lockfile --ignore-scripts
+        run: pnpm install --no-frozen-lockfile --ignore-scripts
 
       - name: Validate current commit (last commit) with commitlint
-        run: npx commitlint --last --verbose
+        run: pnpm exec commitlint --last --verbose
 
       - name: Test
-        run: yarn test
+        run: pnpm test
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
       - name: Lint
-        run: yarn lint
+        run: pnpm lint
 
       - name: Format check
-        run: yarn format-check
+        run: pnpm format-check
