@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   checks:
@@ -37,6 +37,9 @@ jobs:
         with:
           node-version: 22.21.0
 
+      - name: Import existing Yarn lockfile
+        run: pnpm import
+
       - name: Install dependencies without running native build
         run: pnpm install --no-frozen-lockfile --ignore-scripts
 
@@ -45,3 +48,16 @@ jobs:
 
       - name: Run unit tests
         run: pnpm test
+
+      - name: Commit generated pnpm lockfile
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pnpm-lock.yaml
+          if git diff --cached --quiet; then
+            echo "pnpm-lock.yaml is already up to date"
+            exit 0
+          fi
+          git commit -m "chore: add pnpm lockfile [skip ci]"
+          git push
